@@ -31,7 +31,7 @@ POLLEN_TYPES = {
 }
 
 CONF_PARTREGION_ID = "partregion_id"
-CONF_POLLEN_TYPES = "pollen_types"
+CONF_POLLEN_TYPE = "pollen_type"
 
 ATTR_DESCRIPTION = "description"
 ATTR_LAST_UPDATE = "last_update"
@@ -40,16 +40,6 @@ ATTR_PARTREGION_NAME = "partregion_name"
 ATTR_REGION_NAME = "region_name"
 
 DEFAULT_NAME = "DWD Pollen"
-DEFAULT_POLLEN_TYPES = [
-    "alder",
-    "ambrosia",
-    "ash",
-    "birch",
-    "grass",
-    "hazel",
-    "mugwort",
-    "rye",
-]
 
 ICON = "mdi:flower"
 ATTRIBUTION = "Data provided by Deutscher Wetterdienst"
@@ -57,10 +47,8 @@ ATTRIBUTION = "Data provided by Deutscher Wetterdienst"
 PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
     {
         vol.Required(CONF_PARTREGION_ID): cv.positive_int,
+        vol.Required(CONF_POLLEN_TYPE): vol.All(cv.string, vol.In(POLLEN_TYPES)),
         vol.Optional(CONF_NAME, default=DEFAULT_NAME): cv.string,
-        vol.Optional(CONF_POLLEN_TYPES, default=DEFAULT_POLLEN_TYPES): vol.All(
-            cv.ensure_list, [vol.In(POLLEN_TYPES)]
-        ),
     }
 )
 
@@ -75,11 +63,10 @@ def setup_platform(
 
     name: str = config[CONF_NAME]
     partregion_id: int = config[CONF_PARTREGION_ID]
-    pollen_types: list[str] = config[CONF_POLLEN_TYPES]
+    pollen_type: str = config[CONF_POLLEN_TYPE]
 
     api = DwdPollenApi()
-    for pollen_type in pollen_types:
-        add_entities([DwdPollenSensor(api, name, partregion_id, pollen_type)])
+    add_entities([DwdPollenSensor(api, name, partregion_id, pollen_type)])
 
 
 class DwdPollenApi:
