@@ -5,14 +5,60 @@ import datetime
 from datetime import datetime as real_datetime
 import json
 from typing import Any
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from homeassistant.const import PERCENTAGE
+from homeassistant.core import HomeAssistant
 import pytest
 import requests
 import requests_mock
 
-from custom_components.dwd_pollen.sensor import DwdPollenApi, DwdPollenSensor
+from custom_components.dwd_pollen.sensor import (
+    PLATFORM_SCHEMA,
+    DwdPollenApi,
+    DwdPollenSensor,
+    setup_platform,
+)
+
+
+def test_setup_platform_with_full_configuration() -> None:
+    """Test that platform setup with full configuration is successful."""
+    hass = Mock(spec=HomeAssistant)
+    add_entities = Mock()
+    config = PLATFORM_SCHEMA(
+        {
+            "platform": "dwd_pollen",
+            "partregion_id": "123",
+            "pollen_type": "grass",
+            "name": "Pollen",
+            "unique_id": "pollen_grass",
+        }
+    )
+    setup_platform(hass, config, add_entities)
+
+    add_entities.assert_called_once()
+    (sensor,) = add_entities.call_args.args[0]
+    assert sensor.name == "Pollen 123 grass"
+    assert sensor.unique_id == "pollen_grass"
+
+
+def test_setup_platform_with_minimal_configuration() -> None:
+    """Test that platform setup with minimal configuration is successful."""
+    hass = Mock(spec=HomeAssistant)
+    add_entities = Mock()
+    config = PLATFORM_SCHEMA(
+        {
+            "platform": "dwd_pollen",
+            "partregion_id": "123",
+            "pollen_type": "grass",
+        }
+    )
+    setup_platform(hass, config, add_entities)
+
+    add_entities.assert_called_once()
+    (sensor,) = add_entities.call_args.args[0]
+    assert sensor.name == "DWD Pollen 123 grass"
+    assert sensor.unique_id is None
 
 
 def extra_state_attributes(sensor: DwdPollenSensor) -> Mapping[str, Any]:

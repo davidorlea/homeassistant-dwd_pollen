@@ -4,8 +4,15 @@ from datetime import datetime, timedelta
 import logging
 from typing import Any, cast
 
-from homeassistant.components.sensor import PLATFORM_SCHEMA, SensorEntity
-from homeassistant.const import CONF_NAME, PERCENTAGE
+from homeassistant.components.sensor import (
+    PLATFORM_SCHEMA as SENSOR_PLATFORM_SCHEMA,
+    SensorEntity,
+)
+from homeassistant.const import (
+    CONF_NAME,
+    CONF_UNIQUE_ID,
+    PERCENTAGE,
+)
 from homeassistant.core import HomeAssistant
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -44,11 +51,12 @@ DEFAULT_NAME = "DWD Pollen"
 ICON = "mdi:flower"
 ATTRIBUTION = "Data provided by Deutscher Wetterdienst"
 
-PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend(
+PLATFORM_SCHEMA = SENSOR_PLATFORM_SCHEMA.extend(
     {
         vol.Required(CONF_PARTREGION_ID): cv.positive_int,
         vol.Required(CONF_POLLEN_TYPE): vol.All(cv.string, vol.In(POLLEN_TYPES)),
         vol.Optional(CONF_NAME, default=DEFAULT_NAME): cv.string,
+        vol.Optional(CONF_UNIQUE_ID): cv.string,
     }
 )
 
@@ -61,12 +69,13 @@ def setup_platform(
 ) -> None:
     """Set up the sensor platform."""
 
-    name: str = config[CONF_NAME]
     partregion_id: int = config[CONF_PARTREGION_ID]
     pollen_type: str = config[CONF_POLLEN_TYPE]
+    name: str = config[CONF_NAME]
+    unique_id: str | None = config.get(CONF_UNIQUE_ID)
 
     api = DwdPollenApi()
-    add_entities([DwdPollenSensor(api, name, partregion_id, pollen_type)])
+    add_entities([DwdPollenSensor(api, name, partregion_id, pollen_type, unique_id)])
 
 
 class DwdPollenApi:
@@ -113,6 +122,7 @@ class DwdPollenSensor(SensorEntity):
         name: str,
         partregion_id: int,
         pollen_type: str,
+        unique_id: str | None = None,
     ) -> None:
         """Initialize the DWD Pollen Sensor."""
         self._api: DwdPollenApi = api
@@ -121,6 +131,7 @@ class DwdPollenSensor(SensorEntity):
         self._attr_name = f"{name} {partregion_id} {pollen_type}"
         self._attr_native_value: int | None = None
         self._attr_extra_state_attributes: dict[str, Any] = {}
+        self._attr_unique_id = unique_id
 
     @Throttle(MIN_TIME_BETWEEN_UPDATES)
     def update(self) -> None:
