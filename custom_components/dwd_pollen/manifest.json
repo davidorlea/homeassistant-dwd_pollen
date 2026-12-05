@@ -1,7 +1,9 @@
 {
   "domain": "dwd_pollen",
   "name": "DWD Pollen Sensor",
+  "categories": ["weather_alerts.air_quality_pollen"],
   "codeowners": ["@davidorlea"],
+  "connectivity": ["cloud"],
   "dependencies": [],
   "documentation": "https://github.com/davidorlea/homeassistant-dwd_pollen",
   "integration_type": "service",
