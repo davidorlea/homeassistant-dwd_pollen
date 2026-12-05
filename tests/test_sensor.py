@@ -28,18 +28,18 @@ def test_setup_platform_with_full_configuration() -> None:
     config = PLATFORM_SCHEMA(
         {
             "platform": "dwd_pollen",
+            "name": "My DWD Pollen",
             "partregion_id": "123",
             "pollen_type": "grass",
-            "name": "Pollen",
-            "unique_id": "pollen_grass",
+            "unique_id": "my_dwd_pollen",
         }
     )
     setup_platform(hass, config, add_entities)
 
     add_entities.assert_called_once()
     (sensor,) = add_entities.call_args.args[0]
-    assert sensor.name == "Pollen 123 grass"
-    assert sensor.unique_id == "pollen_grass"
+    assert sensor.name == "My DWD Pollen"
+    assert sensor.unique_id == "my_dwd_pollen"
 
 
 def test_setup_platform_with_minimal_configuration() -> None:
@@ -49,6 +49,7 @@ def test_setup_platform_with_minimal_configuration() -> None:
     config = PLATFORM_SCHEMA(
         {
             "platform": "dwd_pollen",
+            "name": "My DWD Pollen",
             "partregion_id": "123",
             "pollen_type": "grass",
         }
@@ -57,7 +58,7 @@ def test_setup_platform_with_minimal_configuration() -> None:
 
     add_entities.assert_called_once()
     (sensor,) = add_entities.call_args.args[0]
-    assert sensor.name == "DWD Pollen 123 grass"
+    assert sensor.name == "My DWD Pollen"
     assert sensor.unique_id is None
 
 
@@ -102,7 +103,7 @@ def test_sensor_with_empty_response(
 
     sensor.update()
 
-    assert sensor.name == "Sensor 123 Type"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.state is None
@@ -124,7 +125,7 @@ def test_sensor_with_malformed_response(requests_mock: requests_mock.Mocker) -> 
 
     sensor.update()
 
-    assert sensor.name == "Sensor 123 Type"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.state is None
@@ -147,7 +148,7 @@ def test_sensor_with_error_response(requests_mock: requests_mock.Mocker) -> None
 
     sensor.update()
 
-    assert sensor.name == "Sensor 123 Type"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.state is None
@@ -169,7 +170,7 @@ def test_sensor_with_no_response(requests_mock: requests_mock.Mocker) -> None:
 
     sensor.update()
 
-    assert sensor.name == "Sensor 123 Type"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.state is None
@@ -211,7 +212,7 @@ def test_sensor_with_malformed_pollen_exposure(
 
     sensor.update()
 
-    assert sensor.name == "Sensor 222 grass"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.state is None
@@ -257,7 +258,7 @@ def test_sensor_with_unknown_partregion(
 
     sensor.update()
 
-    assert sensor.name == "Sensor 999 grass"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.state is None
@@ -299,7 +300,7 @@ def test_sensor_with_unknown_pollen_type(
 
     sensor.update()
 
-    assert sensor.name == "Sensor 999 something"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.state is None
@@ -341,7 +342,7 @@ def test_sensor_with_today(
 
     sensor.update()
 
-    assert sensor.name == "Sensor 999 grass"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.unit_of_measurement == PERCENTAGE
@@ -388,7 +389,7 @@ def test_sensor_with_yesterday(
 
     sensor.update()
 
-    assert sensor.name == "Sensor 999 grass"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.unit_of_measurement == PERCENTAGE
@@ -435,7 +436,7 @@ def test_sensor_with_ereyesterday(
 
     sensor.update()
 
-    assert sensor.name == "Sensor 999 grass"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.unit_of_measurement == PERCENTAGE
@@ -482,7 +483,7 @@ def test_sensor_with_before_last_update(
 
     sensor.update()
 
-    assert sensor.name == "Sensor 999 grass"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.unit_of_measurement == PERCENTAGE
@@ -529,7 +530,7 @@ def test_sensor_with_before_next_update(
 
     sensor.update()
 
-    assert sensor.name == "Sensor 999 grass"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.unit_of_measurement == PERCENTAGE
@@ -576,7 +577,7 @@ def test_sensor_with_too_old(
 
     sensor.update()
 
-    assert sensor.name == "Sensor 999 grass"
+    assert sensor.name == "Sensor"
     assert sensor.icon == "mdi:flower"
     assert sensor.device_class is None
     assert sensor.unit_of_measurement == PERCENTAGE

@@ -46,16 +46,14 @@ ATTR_NEXT_UPDATE = "next_update"
 ATTR_PARTREGION_NAME = "partregion_name"
 ATTR_REGION_NAME = "region_name"
 
-DEFAULT_NAME = "DWD Pollen"
-
 ICON = "mdi:flower"
 ATTRIBUTION = "Data provided by Deutscher Wetterdienst"
 
 PLATFORM_SCHEMA = SENSOR_PLATFORM_SCHEMA.extend(
     {
+        vol.Required(CONF_NAME): cv.string,
         vol.Required(CONF_PARTREGION_ID): cv.positive_int,
         vol.Required(CONF_POLLEN_TYPE): vol.All(cv.string, vol.In(POLLEN_TYPES)),
-        vol.Optional(CONF_NAME, default=DEFAULT_NAME): cv.string,
         vol.Optional(CONF_UNIQUE_ID): cv.string,
     }
 )
@@ -128,7 +126,7 @@ class DwdPollenSensor(SensorEntity):
         self._api: DwdPollenApi = api
         self._partregion_id: int = partregion_id
         self._pollen_type: str = pollen_type
-        self._attr_name = f"{name} {partregion_id} {pollen_type}"
+        self._attr_name = name
         self._attr_native_value: int | None = None
         self._attr_extra_state_attributes: dict[str, Any] = {}
         self._attr_unique_id = unique_id
